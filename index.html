@@ -205,10 +205,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   } catch (err) {
     message.textContent = "Login error: " + err.message;
   }
-
-
-
-  
+});
 
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
@@ -217,6 +214,8 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   document.getElementById("authMessage").textContent =
     error ? error.message : "You have logged out successfully.";
 });
+
+
 </script>
 
 </body>
