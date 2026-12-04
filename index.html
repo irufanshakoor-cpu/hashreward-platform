@@ -147,7 +147,58 @@ const supabaseClient = window.supabase.createClient(
 );
 
 
-  console.log("HASHREWARD Supabase connection initialized");
+
+ console.log("HASHREWARD Supabase connection initialized");
+
+// HASHREWARD user registration
+document.getElementById("signupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  const message = document.getElementById("authMessage");
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    message.textContent = "Registration successful! Check your email to confirm your account.";
+  }
+});
+
+// HASHREWARD user login
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  const message = document.getElementById("authMessage");
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    message.textContent = "Welcome to HASHREWARD! You are logged in.";
+  }
+});
+
+// HASHREWARD logout
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  document.getElementById("authMessage").textContent =
+    error ? error.message : "You have logged out successfully.";
+});
 </script>
 
 </body>
