@@ -205,25 +205,10 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   } catch (err) {
     message.textContent = "Login error: " + err.message;
   }
-});
 
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  const message = document.getElementById("authMessage");
-
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Welcome to HASHREWARD! You are logged in.";
-  }
-});
+  
 
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
