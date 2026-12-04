@@ -46,7 +46,6 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
 </section>
 
 <main class="container">
-
 <section class="status" id="status">
 <h2>Mining System Status</h2>
 <p>Mining operation: Not connected</p>
@@ -83,6 +82,20 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
 <p>HASHREWARD © 2026</p>
 <p>Mining rewards are not guaranteed. No mining operation is currently connected.</p>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://duqutnwlyvyuxvegtixm.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  console.log("HASHREWARD Supabase connection initialized");
+</script>
 
 </body>
 </html>
