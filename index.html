@@ -172,8 +172,41 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
 });
 
 // HASHREWARD user login
+
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("authMessage");
+
+  message.textContent = "Checking login...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      message.textContent = "Login failed: " + error.message;
+      return;
+    }
+
+    if (!data.session || !data.user) {
+      message.textContent = "Login failed: No authenticated session.";
+      return;
+    }
+
+    message.textContent =
+      "Login successful! User: " + data.user.email;
+
+  } catch (err) {
+    message.textContent = "Login error: " + err.message;
+  }
+});
+
 
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
