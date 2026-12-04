@@ -105,6 +105,25 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
 </section>
 
 
+<section id="dashboard" class="card">
+  <h2>HASHREWARD Dashboard</h2>
+
+  <p>Account Email:</p>
+  <p id="dashboardEmail">Not logged in</p>
+
+  <h3>USDT Balance</h3>
+  <p id="usdtBalance">0.00 USDT</p>
+
+  <h3>Mining Rewards</h3>
+  <p id="miningRewards">No verified rewards yet.</p>
+
+  <h3>Withdrawal Status</h3>
+  <p id="withdrawalStatus">No withdrawal requests yet.</p>
+
+  <h3>Referral Information</h3>
+  <p id="referralInfo">Referral system not activated.</p>
+</section>
+
 <section id="features" class="grid">
 <div class="card">
 <h3>Mining Rewards</h3>
@@ -201,15 +220,30 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     message.textContent =
       "Login successful! User: " + data.user.email;
-
+document.getElementById("dashboardEmail").textContent =
+  data.user.email;
   } catch (err) {
     message.textContent = "Login error: " + err.message;
   }
 });
+// Restore dashboard for an existing login session
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error("Session error:", error.message);
+    return;
+  }
 
+  if (data.session) {
+    document.getElementById("dashboardEmail").textContent =
+      data.session.user.email;
+  }
+});
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut();if (!error) {
+  document.getElementById("dashboardEmail").textContent =
+    "Not logged in";
+}
 
   document.getElementById("authMessage").textContent =
     error ? error.message : "You have logged out successfully.";
