@@ -78,7 +78,21 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
   </form>
 
   <h3>Login</h3>
+<h3>Reset Password</h3>
 
+<form id="resetPasswordForm">
+  <input
+    type="password"
+    id="newPassword"
+    placeholder="Enter new password"
+    required
+    minlength="6"
+  />
+
+  <button type="submit">Save New Password</button>
+</form>
+
+<p id="resetMessage"></p>
   <form id="loginForm">
     <input
       type="email"
@@ -237,6 +251,29 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     document.getElementById("dashboardEmail").textContent =
       data.session.user.email;
   }
+});// HASHREWARD password reset
+document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const newPassword =
+    document.getElementById("newPassword").value;
+
+  const message =
+    document.getElementById("resetMessage");
+
+  message.textContent = "Updating password...";
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    message.textContent = "Password update failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Password updated successfully! You can now log in.";
+  document.getElementById("resetPasswordForm").reset();
 });
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
