@@ -119,24 +119,51 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
 </section>
 
 
+
 <section id="dashboard" class="card">
   <h2>HASHREWARD Dashboard</h2>
+  <p class="dashboard-subtitle">Your account overview</p>
 
-  <p>Account Email:</p>
-  <p id="dashboardEmail">Not logged in</p>
+  <div class="grid">
+    <div class="card">
+      <p>Available Balance</p>
+      <h2 id="usdtBalance">0.00 USDT</h2>
+      <small>USDT balance</small>
+    </div>
 
-  <h3>USDT Balance</h3>
-  <p id="usdtBalance">0.00 USDT</p>
+    <div class="card">
+      <p>Total Rewards</p>
+      <h2 id="miningRewards">0.00 USDT</h2>
+      <small>No verified rewards yet</small>
+    </div>
 
-  <h3>Mining Rewards</h3>
-  <p id="miningRewards">No verified rewards yet.</p>
+    <div class="card">
+      <p>Withdrawals</p>
+      <h2 id="withdrawalStatus">None</h2>
+      <small>No withdrawal requests yet</small>
+    </div>
+  </div>
 
-  <h3>Withdrawal Status</h3>
-  <p id="withdrawalStatus">No withdrawal requests yet.</p>
+  <div class="card">
+    <h3>Account Overview</h3>
+    <p>Account Email:</p>
+    <p id="dashboardEmail">Not logged in</p>
 
-  <h3>Referral Information</h3>
-  <p id="referralInfo">Referral system not activated.</p>
+    <p>Mining Status: <strong>Not connected</strong></p>
+    <p>Referral Status: <strong id="referralInfo">Coming soon</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>Transaction History</h3>
+    <p>No transactions available yet.</p>
+  </div>
+
+  <p class="dashboard-notice">
+    Important: Mining, verified rewards and withdrawals are not active yet.
+    The displayed balance is a placeholder and does not represent real USDT.
+  </p>
 </section>
+
 
 <section id="features" class="grid">
 <div class="card">
