@@ -5,6 +5,78 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HASHREWARD | Mining Rewards</title>
+  
+/* HASHREWARD Dashboard Styling */
+#dashboard {
+  background: #07130f;
+  border: 1px solid #145c3b;
+  border-radius: 18px;
+  padding: 20px;
+  color: #eafff3;
+}
+
+#dashboard h2,
+#dashboard h3 {
+  color: #43dfaa;
+}
+
+#dashboard .dashboard-subtitle {
+  color: #9bbcaf;
+}
+
+#dashboard .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+#dashboard .card {
+  background: #0d2118;
+  border: 1px solid #1b6845;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+}
+
+#dashboard .card h2 {
+  color: #43dfaa;
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+
+#dashboard p {
+  color: #c5dfd2;
+  overflow-wrap: anywhere;
+}
+
+#dashboard small {
+  color: #85aa97;
+}
+
+#dashboard strong {
+  color: #43dfaa;
+}
+
+#dashboard .dashboard-notice {
+  background: #17251d;
+  border-left: 4px solid #43dfaa;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+
+@media (max-width: 480px) {
+  #dashboard {
+    padding: 14px;
+  }
+
+  #dashboard .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#0b1422;color:#fff}
