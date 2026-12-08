@@ -373,6 +373,7 @@ document.getElementById("dashboardEmail").textContent =
     document.getElementById("dashboard").style.display = "block";
     loadWithdrawalHistory(data.user.id);
 document.getElementById("loginForm").style.display = "none";
+    document.getElementById("account").style.display = "none";
   } catch (err) {
     message.textContent = "Login error: " + err.message;
   }
@@ -389,6 +390,7 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
       data.session.user.email;
     document.getElementById("dashboard").style.display = "block";
 document.getElementById("loginForm").style.display = "none";
+    document.getElementById("account").style.display = "none";
   }
 });
 // Load withdrawal history for the logged-in user
@@ -514,6 +516,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
     "Not logged in";
     document.getElementById("dashboard").style.display = "none";
 document.getElementById("loginForm").style.display = "block";
+    document.getElementById("account").style.display = "block";
 }
 
   document.getElementById("authMessage").textContent =
