@@ -368,8 +368,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     message.textContent =
       "Login successful! User: " + data.user.email;
-document.getElementById("dashboardEmail").textContent =
-  data.user.email;loadWithdrawalHistory(data.session.user.id);
+    document.getElementById("dashboardEmail").textContent =
+  data.user.email;
     document.getElementById("dashboard").style.display = "block";
     loadWithdrawalHistory(data.user.id);
 document.getElementById("loginForm").style.display = "none";
