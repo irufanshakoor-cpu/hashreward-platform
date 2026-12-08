@@ -174,9 +174,16 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
   const SUPABASE_ANON_KEY = "sb_publishable_hV95aI8OHMDO3wXff3CyBw_KeHYgzbi";
 
   
-const supabaseClient = window.supabase.createClient(
+supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_ANON_KEY
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
 
