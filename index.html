@@ -243,6 +243,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       "Login successful! User: " + data.user.email;
 document.getElementById("dashboardEmail").textContent =
   data.user.email;
+    document.getElementById("dashboard").style.display = "block";
+document.getElementById("loginForm").style.display = "none";
   } catch (err) {
     message.textContent = "Login error: " + err.message;
   }
@@ -257,6 +259,8 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   if (data.session) {
     document.getElementById("dashboardEmail").textContent =
       data.session.user.email;
+    document.getElementById("dashboard").style.display = "block";
+document.getElementById("loginForm").style.display = "none";
   }
 });// HASHREWARD password reset
 document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
@@ -287,6 +291,8 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();if (!error) {
   document.getElementById("dashboardEmail").textContent =
     "Not logged in";
+    document.getElementById("dashboard").style.display = "none";
+document.getElementById("loginForm").style.display = "block";
 }
 
   document.getElementById("authMessage").textContent =
