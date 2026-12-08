@@ -225,6 +225,34 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
     <p>Referral Status: <strong id="referralInfo">Coming soon</strong></p>
   </div>
 
+<div class="card" id="withdrawalFormCard">
+  <h3>USDT Withdrawal Request</h3>
+  <p>Submit a withdrawal request for administrator review.</p>
+
+  <form id="withdrawalForm">
+    <label for="withdrawalAmount">Withdrawal Amount (USDT)</label>
+    <input
+      type="number"
+      id="withdrawalAmount"
+      min="1"
+      step="0.01"
+      placeholder="Enter USDT amount"
+      required
+    >
+
+    <label for="withdrawalWallet">USDT Wallet Address</label>
+    <input
+      type="text"
+      id="withdrawalWallet"
+      placeholder="Enter your wallet address"
+      required
+    >
+
+    <button type="submit">Submit Withdrawal Request</button>
+    <p id="withdrawalMessage"></p>
+  </form>
+</div>
+
   <div class="card">
     <p id="transactionHistory">No withdrawal requests yet.</p>
   
@@ -401,7 +429,60 @@ async function loadWithdrawalHistory(userId) {
 
     history.appendChild(item);
   });
-}
+} 
+// HASHREWARD withdrawal request submission
+document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const amount = Number(
+    document.getElementById("withdrawalAmount").value
+  );
+
+  const wallet = document.getElementById("withdrawalWallet").value.trim();
+  const message = document.getElementById("withdrawalMessage");
+
+  message.textContent = "Submitting request...";
+
+  if (!Number.isFinite(amount) || amount < 1) {
+    message.textContent = "Minimum request amount is 1 USDT.";
+    return;
+  }
+
+  if (!wallet) {
+    message.textContent = "Please enter your wallet address.";
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Please log in before submitting a request.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("reward_requests")
+    .insert({
+      user_id: userData.user.id,
+      amount: amount,
+      wallet_address: wallet,
+      status: "pending"
+    });
+
+  if (error) {
+    console.error("Withdrawal submission error:", error.message);
+    message.textContent = "Request failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Request submitted for administrator review.";
+
+  document.getElementById("withdrawalForm").reset();
+
+  await loadWithdrawalHistory(userData.user.id);
+});
+
 // HASHREWARD password reset
 document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
   e.preventDefault();
