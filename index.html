@@ -226,7 +226,7 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
   </div>
 
   <div class="card">
-    <h3>Transaction History</h3>
+    <p id="transactionHistory">No withdrawal requests yet.</p>
     <p>No transactions available yet.</p>
   </div>
 
@@ -341,8 +341,9 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     message.textContent =
       "Login successful! User: " + data.user.email;
 document.getElementById("dashboardEmail").textContent =
-  data.user.email;
+  data.user.email;loadWithdrawalHistory(data.session.user.id);
     document.getElementById("dashboard").style.display = "block";
+    loadWithdrawalHistory(data.user.id);
 document.getElementById("loginForm").style.display = "none";
   } catch (err) {
     message.textContent = "Login error: " + err.message;
@@ -361,7 +362,47 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     document.getElementById("dashboard").style.display = "block";
 document.getElementById("loginForm").style.display = "none";
   }
-});// HASHREWARD password reset
+});
+// Load withdrawal history for the logged-in user
+async function loadWithdrawalHistory(userId) {
+  const history = document.getElementById("transactionHistory");
+
+  if (!history) return;
+
+  history.textContent = "Loading withdrawal history...";
+
+  const { data, error } = await supabaseClient
+    .from("reward_requests")
+    .select("amount, status, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Withdrawal history error:", error.message);
+    history.textContent = "Unable to load withdrawal history.";
+    return;
+  }
+
+  history.replaceChildren();
+
+  if (!data || data.length === 0) {
+    history.textContent = "No withdrawal requests yet.";
+    return;
+  }
+
+  data.forEach((request) => {
+    const item = document.createElement("p");
+    const date = new Date(request.created_at).toLocaleDateString();
+
+    item.textContent =
+      "Amount: " + request.amount +
+      " USDT | Status: " + request.status +
+      " | Date: " + date;
+
+    history.appendChild(item);
+  });
+}
+// HASHREWARD password reset
 document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
