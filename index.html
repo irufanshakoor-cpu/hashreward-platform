@@ -495,6 +495,8 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     document.getElementById("dashboard").style.display = "block";
 document.getElementById("loginForm").style.display = "none";
     document.getElementById("account").style.display = "none";
+   
+    loadWithdrawalHistory(data.session.user.id);
   }
 });
 // Load withdrawal history for the logged-in user
