@@ -640,7 +640,7 @@ document.getElementById("authMessage").textContent =
   "Password updated successfully. Please log in.";
   document.getElementById("resetPasswordForm").reset();
 });
-</script>
+
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
