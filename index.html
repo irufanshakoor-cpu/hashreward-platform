@@ -510,16 +510,24 @@ document.getElementById("resetPasswordForm").addEventListener("submit", async (e
   document.getElementById("resetPasswordForm").reset();
 });
 // HASHREWARD logout
+// HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();if (!error) {
-  document.getElementById("dashboardEmail").textContent =
-    "Not logged in";
-    document.getElementById("dashboard").style.display = "none";
-document.getElementById("loginForm").style.display = "block";
-}
+  const { error } = await supabaseClient.auth.signOut();
 
   document.getElementById("authMessage").textContent =
     error ? error.message : "You have logged out successfully.";
+
+  if (!error) {
+    document.getElementById("dashboardEmail").textContent =
+      "Not logged in";
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("account").style.display = "block";
+
+    document.getElementById("signupForm").style.display = "block";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("resetPasswordForm").style.display = "block";
+  }
 });
 
 
