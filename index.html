@@ -485,6 +485,17 @@ document.getElementById("withdrawalForm").addEventListener("submit", async (e) =
   await loadWithdrawalHistory(userData.user.id);
 });
 
+// Detect Supabase password recovery
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("account").style.display = "block";
+    document.getElementById("resetPasswordForm").style.display = "block";
+
+    document.getElementById("resetMessage").textContent =
+      "Enter your new password below.";
+  }
+});
 // HASHREWARD password reset
 document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -497,19 +508,31 @@ document.getElementById("resetPasswordForm").addEventListener("submit", async (e
 
   message.textContent = "Updating password...";
 
-  const { error } = await supabaseClient.auth.updateUser({
-    password: newPassword
-  });
+  const { data, error } = await supabaseClient.auth.getSession();
 
-  if (error) {
-    message.textContent = "Password update failed: " + error.message;
+  if (error || !data.session) {
+    message.textContent =
+      "Password reset session not found. Please request a new recovery email.";
     return;
   }
 
-  message.textContent = "Password updated successfully! You can now log in.";
+  const { error: updateError } =
+    await supabaseClient.auth.updateUser({
+      password: newPassword
+    });
+
+  if (updateError) {
+    message.textContent =
+      "Password update failed: " + updateError.message;
+    return;
+  }
+
+  message.textContent =
+    "Password updated successfully! You can now log in.";
+
   document.getElementById("resetPasswordForm").reset();
 });
-// HASHREWARD logout
+
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
