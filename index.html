@@ -529,7 +529,11 @@ document.getElementById("resetPasswordForm").addEventListener("submit", async (e
 
   message.textContent =
     "Password updated successfully! You can now log in.";
-
+document.getElementById("resetPasswordForm").style.display = "none";
+document.getElementById("loginForm").style.display = "block";
+document.getElementById("signupForm").style.display = "block";
+document.getElementById("authMessage").textContent =
+  "Password updated successfully. Please log in.";
   document.getElementById("resetPasswordForm").reset();
 });
 
