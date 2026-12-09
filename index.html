@@ -312,6 +312,110 @@ supabaseClient = window.supabase.createClient(
     }
   }
 );
+  // HASHREWARD ADMIN ACCESS
+async function checkAdminAccess() {
+  const panel = document.getElementById("adminPanel");
+  const message = document.getElementById("adminMessage");
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    panel.style.display = "none";
+    return;
+  }
+
+  const { data: isAdmin, error } =
+    await supabaseClient.rpc("is_admin");
+
+  if (error || isAdmin !== true) {
+    panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "block";
+  await loadAdminWithdrawals();
+}
+
+// LOAD WITHDRAWAL REQUESTS
+async function loadAdminWithdrawals() {
+  const message = document.getElementById("adminMessage");
+  const list = document.getElementById("adminWithdrawalList");
+
+  message.textContent = "Loading withdrawal requests...";
+  list.replaceChildren();
+
+  const { data, error } = await supabaseClient
+    .from("reward_requests")
+    .select("id, user_id, amount, wallet_address, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No withdrawal requests found.";
+    return;
+  }
+
+  message.textContent = "Withdrawal requests: " + data.length;
+
+  data.forEach((request) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Amount: " + request.amount + " USDT" +
+      " | Status: " + request.status +
+      " | Wallet: " + request.wallet_address +
+      " | User ID: " + request.user_id;
+
+    item.appendChild(details);
+
+    if (request.status === "pending") {
+      ["approved", "rejected"].forEach((status) => {
+        const button = document.createElement("button");
+        button.textContent =
+          status === "approved" ? "Approve" : "Reject";
+
+        button.addEventListener("click", async () => {
+          const { error } = await supabaseClient.rpc(
+            "admin_review_reward_request",
+            {
+              request_id: request.id,
+              new_status: status
+            }
+          );
+
+          if (error) {
+            message.textContent = "Review failed: " + error.message;
+            return;
+          }
+
+          await loadAdminWithdrawals();
+        });
+
+        item.appendChild(button);
+      });
+    }
+
+    list.appendChild(item);
+  });
+}
+
+// CHECK ADMIN ACCESS WHEN AUTHENTICATION CHANGES
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    setTimeout(checkAdminAccess, 0);
+  } else {
+    document.getElementById("adminPanel").style.display = "none";
+  }
+});
+
+checkAdminAccess();
 
 
 
@@ -536,7 +640,7 @@ document.getElementById("authMessage").textContent =
   "Password updated successfully. Please log in.";
   document.getElementById("resetPasswordForm").reset();
 });
-
+</script>
 // HASHREWARD logout
 document.getElementById("logoutButton").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
@@ -556,9 +660,20 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
     document.getElementById("resetPasswordForm").style.display = "block";
   }
 });
-
-
 </script>
+<!-- HASHREWARD ADMIN PANEL -->
+<section id="adminPanel" class="card" style="display:none;">
+  <h2>HASHREWARD Admin Panel</h2>
+
+  <h3>Withdrawal Requests</h3>
+
+  <p id="adminMessage">
+    Loading withdrawal requests...
+  </p>
+
+  <div id="adminWithdrawalList"></div>
+</section>
+
 
 </body>
 </html>
