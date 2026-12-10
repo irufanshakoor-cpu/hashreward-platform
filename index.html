@@ -536,17 +536,20 @@ async function loadWithdrawalHistory(userId) {
     const date = new Date(request.created_at).toLocaleDateString();
 
     const statusMessage = {
-  pending: "Waiting for administrator review",
-  approved: "Your withdrawal has been approved",
-  rejected: "Your withdrawal was rejected"
-};
+      pending: "Waiting for administrator review",
+      approved: "Your withdrawal has been approved",
+      rejected: "Your withdrawal was rejected"
+    };
 
-item.textContent =
-  "Amount: " + request.amount +
-  " USDT | " +
-  (statusMessage[request.status] || request.status) +
-  " | Date: " + date;
-} 
+    item.textContent =
+      "Amount: " + request.amount +
+      " USDT | " +
+      (statusMessage[request.status] || request.status) +
+      " | Date: " + date;
+
+    history.appendChild(item);
+  });
+}
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
   e.preventDefault();
