@@ -535,13 +535,17 @@ async function loadWithdrawalHistory(userId) {
     const item = document.createElement("p");
     const date = new Date(request.created_at).toLocaleDateString();
 
-    item.textContent =
-      "Amount: " + request.amount +
-      " USDT | Status: " + request.status +
-      " | Date: " + date;
+    const statusMessage = {
+  pending: "Waiting for administrator review",
+  approved: "Your withdrawal has been approved",
+  rejected: "Your withdrawal was rejected"
+};
 
-    history.appendChild(item);
-  });
+item.textContent =
+  "Amount: " + request.amount +
+  " USDT | " +
+  (statusMessage[request.status] || request.status) +
+  " | Date: " + date;
 } 
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
