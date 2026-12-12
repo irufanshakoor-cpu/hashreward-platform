@@ -478,7 +478,43 @@ actionButton.addEventListener("click", async () => {
   await loadAdminUsers();
 });
 
-item.appendChild(actionButton);
+item.appendChild(actionButton); 
+    const detailsButton = document.createElement("button");
+detailsButton.textContent = "View Details";
+detailsButton.style.marginLeft = "8px";
+
+detailsButton.addEventListener("click", async () => {
+  const { data, error } = await supabaseClient
+    .from("reward_requests")
+    .select("amount, wallet_address, status, payout_status, payout_reference, created_at")
+    .eq("user_id", user.user_id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Unable to load user history: " + error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert("No withdrawal history found for " + user.email);
+    return;
+  }
+
+  const history = data.map((request) =>
+    "Amount: " + request.amount + " USDT" +
+    "\nStatus: " + request.status +
+    "\nPayout: " + (request.payout_status || "not_started") +
+    "\nReference: " + (request.payout_reference || "None") +
+    "\nDate: " + new Date(request.created_at).toLocaleString()
+  ).join("\n\n------------------\n\n");
+
+  alert(
+    "USER: " + user.email +
+    "\n\nWITHDRAWAL HISTORY\n\n" + history
+  );
+});
+
+item.appendChild(detailsButton);
     list.appendChild(item);
   });
 }
