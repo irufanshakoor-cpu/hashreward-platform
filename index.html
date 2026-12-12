@@ -342,6 +342,49 @@ panel.style.display = "block";
 
 await loadAdminDashboardStats();
 await loadAdminWithdrawals();
+await loadActivityLog();
+}
+  // LOAD RECENT ACTIVITY LOG
+async function loadActivityLog() {
+  const message = document.getElementById("activityLogMessage");
+  const list = document.getElementById("activityLogList");
+
+  message.textContent = "Loading recent activity...";
+  list.replaceChildren();
+
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("event_type, description, amount, created_at")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    message.textContent = "Activity log error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No activity recorded yet.";
+    return;
+  }
+
+  message.textContent = "Recent activities: " + data.length;
+
+  data.forEach((activity) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      activity.description +
+      (activity.amount !== null
+        ? " | Amount: " + activity.amount + " USDT"
+        : "") +
+      " | " + new Date(activity.created_at).toLocaleString();
+
+    item.appendChild(details);
+    list.appendChild(item);
+  });
 }
 // LOAD ADMIN DASHBOARD STATISTICS
 async function loadAdminDashboardStats() {
@@ -819,6 +862,15 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 </div>
 
 <div id="adminPayoutList"></div>
+  <hr>
+
+<h3>Recent Activity Log</h3>
+
+<p id="activityLogMessage">
+  Loading recent activity...
+</p>
+
+<div id="activityLogList"></div>
 </section>
 
 
