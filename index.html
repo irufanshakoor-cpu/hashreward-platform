@@ -440,6 +440,45 @@ async function loadAdminUsers() {
       " | Registered: " + new Date(user.registered_at).toLocaleString();
 
     item.appendChild(details);
+    const actionButton = document.createElement("button");
+
+if (user.account_status === "suspended") {
+  actionButton.textContent = "Reactivate Account";
+} else {
+  actionButton.textContent = "Suspend Account";
+}
+
+actionButton.addEventListener("click", async () => {
+  const newStatus =
+    user.account_status === "suspended" ? "active" : "suspended";
+
+  const confirmed = confirm(
+    "Are you sure you want to change this account to " + newStatus + "?"
+  );
+
+  if (!confirmed) return;
+
+  actionButton.disabled = true;
+
+  const { error } = await supabaseClient.rpc(
+    "admin_set_user_status",
+    {
+      p_user_id: user.user_id,
+      p_new_status: newStatus
+    }
+  );
+
+  if (error) {
+    alert("Status update failed: " + error.message);
+    actionButton.disabled = false;
+    return;
+  }
+
+  alert("Account status updated to " + newStatus);
+  await loadAdminUsers();
+});
+
+item.appendChild(actionButton);
     list.appendChild(item);
   });
 }
