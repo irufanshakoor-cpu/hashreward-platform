@@ -550,6 +550,37 @@ async function loadWithdrawalHistory(userId) {
     history.appendChild(item);
   });
 }
+  // HASHREWARD TEST PAYOUT BUTTON
+const testPayoutButton = document.createElement("button");
+
+testPayoutButton.textContent = "Test Payout Simulation";
+testPayoutButton.type = "button";
+
+testPayoutButton.addEventListener("click", async () => {
+  testPayoutButton.disabled = true;
+  testPayoutButton.textContent = "Testing...";
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "test-payout",
+    {
+      body: {
+        amount: 1,
+        walletAddress: "TEST_WALLET_ADDRESS"
+      }
+    }
+  );
+
+  if (error) {
+    alert("Test failed: " + error.message);
+  } else {
+    alert(JSON.stringify(data, null, 2));
+  }
+
+  testPayoutButton.disabled = false;
+  testPayoutButton.textContent = "Test Payout Simulation";
+});
+
+document.body.appendChild(testPayoutButton);
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
   e.preventDefault();
