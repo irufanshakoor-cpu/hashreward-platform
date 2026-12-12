@@ -445,7 +445,12 @@ async function loadAdminUsers() {
 if (user.account_status === "suspended") {
   actionButton.textContent = "Reactivate Account";
 } else {
+  if (user.role === "admin") {
+  actionButton.textContent = "Administrator Account";
+  actionButton.disabled = true;
+} else {
   actionButton.textContent = "Suspend Account";
+}
 }
 
 actionButton.addEventListener("click", async () => {
