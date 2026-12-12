@@ -357,6 +357,7 @@ await loadAdminWithdrawals();
 await loadActivityLog();
 await loadAdminUsers();
 await loadAdminAuditTrail();
+await loadAdminSecurityStats();
 }
   // LOAD RECENT ACTIVITY LOG
 async function loadActivityLog() {
@@ -448,6 +449,30 @@ async function loadAdminAuditTrail() {
     list.appendChild(item);
   });
 }
+// LOAD ADMIN SECURITY STATISTICS
+async function loadAdminSecurityStats() {
+  const { data, error } = await supabaseClient.rpc(
+    "get_admin_security_stats"
+  );
+
+  if (error) {
+    document.getElementById("securityAdminAccess").textContent =
+      "Unable to load statistics.";
+
+    document.getElementById("securityRecentEvents").textContent =
+      "Unable to load statistics.";
+
+    console.error("Security statistics error:", error.message);
+    return;
+  }
+
+  document.getElementById("securityAdminAccess").textContent =
+    data.admin_access_events;
+
+  document.getElementById("securityRecentEvents").textContent =
+    data.recent_security_events + " events in the last 24 hours";
+}
+  
 // LOAD ADMIN DASHBOARD STATISTICS
 async function loadAdminDashboardStats() {
   const { data, error } = await supabaseClient.rpc(
@@ -1157,6 +1182,15 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   <hr>
 
 <h3>Admin Dashboard Overview</h3>
+  <div class="card">
+  <h3>HASHREWARD Security Dashboard</h3>
+
+  <h4>Administrator Access Events</h4>
+  <p id="securityAdminAccess">Loading...</p>
+
+  <h4>Recent Security Events</h4>
+  <p id="securityRecentEvents">Loading...</p>
+</div>
 <div class="card">
   <h4>Active Users</h4>
   <p id="statActiveUsers">Loading...</p>
