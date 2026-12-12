@@ -343,6 +343,7 @@ panel.style.display = "block";
 await loadAdminDashboardStats();
 await loadAdminWithdrawals();
 await loadActivityLog();
+await loadAdminUsers();
 }
   // LOAD RECENT ACTIVITY LOG
 async function loadActivityLog() {
@@ -404,6 +405,43 @@ async function loadAdminDashboardStats() {
 
   document.getElementById("statPayoutTotal").textContent =
     Number(data.simulated_payout_total).toFixed(2) + " USDT";
+}
+  // LOAD ADMIN USER MANAGEMENT
+async function loadAdminUsers() {
+  const message = document.getElementById("adminUsersMessage");
+  const list = document.getElementById("adminUsersList");
+
+  message.textContent = "Loading registered users...";
+  list.replaceChildren();
+
+  const { data, error } = await supabaseClient.rpc("get_admin_users");
+
+  if (error) {
+    message.textContent = "User list error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No registered users found.";
+    return;
+  }
+
+  message.textContent = "Registered users: " + data.length;
+
+  data.forEach((user) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Email: " + user.email +
+      " | Role: " + user.role +
+      " | Status: " + user.account_status +
+      " | Registered: " + new Date(user.registered_at).toLocaleString();
+
+    item.appendChild(details);
+    list.appendChild(item);
+  });
 }
 // LOAD WITHDRAWAL REQUESTS
 async function loadAdminWithdrawals() {
@@ -840,7 +878,17 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 </div>
 
 <hr>
+<hr>
 
+<h3>Admin User Management</h3>
+
+<p id="adminUsersMessage">
+  Loading registered users...
+</p>
+
+<div id="adminUsersList"></div>
+
+<hr>
   <h3>Withdrawal Requests</h3>
 
   <p id="adminMessage">
