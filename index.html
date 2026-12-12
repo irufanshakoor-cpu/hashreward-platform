@@ -337,7 +337,13 @@ async function checkAdminAccess() {
     panel.style.display = "none";
     return;
   }
+const { error: auditError } = await supabaseClient.rpc(
+  "record_admin_panel_access"
+);
 
+if (auditError) {
+  console.error("Admin access audit error:", auditError.message);
+}
 panel.style.display = "block";
 
 await loadAdminDashboardStats();
