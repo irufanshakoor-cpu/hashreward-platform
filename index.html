@@ -386,6 +386,19 @@ async function loadActivityLog() {
     item.appendChild(details);
     list.appendChild(item);
   });
+
+  // ADMIN USER SEARCH
+  const searchInput = document.getElementById("adminUserSearch");
+
+  searchInput.oninput = () => {
+    const searchTerm = searchInput.value.trim().toLowerCase();
+
+    Array.from(list.children).forEach((item) => {
+      item.style.display = item.textContent
+        .toLowerCase()
+        .includes(searchTerm) ? "" : "none";
+    });
+  };
 }
 // LOAD ADMIN DASHBOARD STATISTICS
 async function loadAdminDashboardStats() {
@@ -1096,6 +1109,13 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 <p id="adminUsersMessage">
   Loading registered users...
 </p>
+
+<input
+  type="text"
+  id="adminUserSearch"
+  placeholder="Search users by email..."
+  style="width:100%; padding:12px; margin-bottom:12px;"
+>
 
 <div id="adminUsersList"></div>
   <div id="adminUserDetails" class="card" style="display:none;">
