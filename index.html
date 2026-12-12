@@ -414,7 +414,7 @@ async function loadAdminUsers() {
   message.textContent = "Loading registered users...";
   list.replaceChildren();
 
-  const { data, error } = await supabaseClient.rpc("get_admin_users");
+  const { data, error } = await supabaseClient.rpc("get_admin_users_with_login");
 
   if (error) {
     message.textContent = "User list error: " + error.message;
@@ -433,11 +433,15 @@ async function loadAdminUsers() {
     item.className = "card";
 
     const details = document.createElement("p");
-    details.textContent =
-      "Email: " + user.email +
-      " | Role: " + user.role +
-      " | Status: " + user.account_status +
-      " | Registered: " + new Date(user.registered_at).toLocaleString();
+details.textContent =
+  "Email: " + user.email +
+  " | Role: " + user.role +
+  " | Status: " + user.account_status +
+  " | Registered: " + new Date(user.registered_at).toLocaleString() +
+  " | Last Login: " +
+  (user.last_login
+    ? new Date(user.last_login).toLocaleString()
+    : "Never");
 
     item.appendChild(details);
     const actionButton = document.createElement("button");
