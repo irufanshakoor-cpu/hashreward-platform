@@ -338,10 +338,30 @@ async function checkAdminAccess() {
     return;
   }
 
-  panel.style.display = "block";
-  await loadAdminWithdrawals();
-}
+panel.style.display = "block";
 
+await loadAdminDashboardStats();
+await loadAdminWithdrawals();
+}
+// LOAD ADMIN DASHBOARD STATISTICS
+async function loadAdminDashboardStats() {
+  const { data, error } = await supabaseClient.rpc(
+    "get_admin_dashboard_stats"
+  );
+
+  if (error) {
+    console.error("Dashboard statistics error:", error.message);
+    return;
+  }
+
+  document.getElementById("statUsers").textContent = data.users;
+  document.getElementById("statPending").textContent = data.pending;
+  document.getElementById("statApproved").textContent = data.approved;
+  document.getElementById("statRejected").textContent = data.rejected;
+
+  document.getElementById("statPayoutTotal").textContent =
+    Number(data.simulated_payout_total).toFixed(2) + " USDT";
+}
 // LOAD WITHDRAWAL REQUESTS
 async function loadAdminWithdrawals() {
   const message = document.getElementById("adminMessage");
@@ -747,6 +767,36 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 <!-- HASHREWARD ADMIN PANEL -->
 <section id="adminPanel" class="card" style="display:none;">
   <h2>HASHREWARD Admin Panel</h2>
+  <hr>
+
+<h3>Admin Dashboard Overview</h3>
+
+<div class="card">
+  <h4>Registered Users</h4>
+  <p id="statUsers">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>Pending Withdrawals</h4>
+  <p id="statPending">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>Approved Withdrawals</h4>
+  <p id="statApproved">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>Rejected Withdrawals</h4>
+  <p id="statRejected">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>Simulated Payout Total</h4>
+  <p id="statPayoutTotal">Loading...</p>
+</div>
+
+<hr>
 
   <h3>Withdrawal Requests</h3>
 
