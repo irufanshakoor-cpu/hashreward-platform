@@ -550,34 +550,39 @@ async function loadWithdrawalHistory(userId) {
     history.appendChild(item);
   });
 }
-  // HASHREWARD TEST PAYOUT BUTTON
+  // HASHREWARD APPROVED PAYOUT SIMULATION BUTTON
 const testPayoutButton = document.createElement("button");
 
-testPayoutButton.textContent = "Test Payout Simulation";
+testPayoutButton.textContent = "Simulate Approved Payout";
 testPayoutButton.type = "button";
 
 testPayoutButton.addEventListener("click", async () => {
+  const requestId = prompt("Enter the approved withdrawal request ID:");
+
+  if (!requestId) return;
+
   testPayoutButton.disabled = true;
-  testPayoutButton.textContent = "Testing...";
+  testPayoutButton.textContent = "Processing simulation...";
 
-  const { data, error } = await supabaseClient.functions.invoke(
-    "test-payout",
-    {
-      body: {
-        amount: 1,
-        walletAddress: "TEST_WALLET_ADDRESS"
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "simulate_approved_payout",
+      {
+        p_request_id: requestId.trim()
       }
-    }
-  );
+    );
 
-  if (error) {
-    alert("Test failed: " + error.message);
-  } else {
-    alert(JSON.stringify(data, null, 2));
+    if (error) {
+      alert("Simulation failed: " + error.message);
+    } else {
+      alert(JSON.stringify(data, null, 2));
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
   }
 
   testPayoutButton.disabled = false;
-  testPayoutButton.textContent = "Test Payout Simulation";
+  testPayoutButton.textContent = "Simulate Approved Payout";
 });
 
 document.body.appendChild(testPayoutButton);
