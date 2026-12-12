@@ -518,6 +518,36 @@ const historyContainer =
 
 historyContainer.replaceChildren();
 
+// USER ACCOUNT OVERVIEW
+const totalRequests = data.length;
+
+const approvedRequests = data.filter(
+  request => request.status === "approved"
+);
+
+const rejectedRequests = data.filter(
+  request => request.status === "rejected"
+);
+
+const approvedTotal = approvedRequests.reduce(
+  (sum, request) => sum + Number(request.amount),
+  0
+);
+
+const overview = document.createElement("div");
+overview.className = "card";
+overview.style.marginBottom = "16px";
+
+overview.innerHTML = `
+  <h3>Account Overview</h3>
+  <p>Total Withdrawal Requests: ${totalRequests}</p>
+  <p>Approved Requests: ${approvedRequests.length}</p>
+  <p>Approved Amount: ${approvedTotal.toFixed(2)} USDT</p>
+  <p>Rejected Requests: ${rejectedRequests.length}</p>
+`;
+
+historyContainer.appendChild(overview);
+
 const heading = document.createElement("h4");
 heading.textContent = "Withdrawal History";
 historyContainer.appendChild(heading);
