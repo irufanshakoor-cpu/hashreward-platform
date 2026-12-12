@@ -344,6 +344,7 @@ await loadAdminDashboardStats();
 await loadAdminWithdrawals();
 await loadActivityLog();
 await loadAdminUsers();
+await loadAdminAuditTrail();
 }
   // LOAD RECENT ACTIVITY LOG
 async function loadActivityLog() {
@@ -388,6 +389,52 @@ async function loadActivityLog() {
   });
 
   
+}
+  // LOAD ADMIN AUDIT TRAIL
+async function loadAdminAuditTrail() {
+  const message = document.getElementById("adminAuditMessage");
+  const list = document.getElementById("adminAuditList");
+
+  message.textContent = "Loading admin audit trail...";
+  list.replaceChildren();
+
+  const { data, error } = await supabaseClient
+    .from("admin_audit_logs")
+    .select("action_type, description, target_user_id, request_id, created_at")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    message.textContent = "Audit trail error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No administrator actions recorded yet.";
+    return;
+  }
+
+  message.textContent = "Recorded administrator actions: " + data.length;
+
+  data.forEach((entry) => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      entry.description +
+      " | Action: " + entry.action_type +
+      (entry.target_user_id
+        ? " | Target user ID: " + entry.target_user_id
+        : "") +
+      (entry.request_id
+        ? " | Request ID: " + entry.request_id
+        : "") +
+      " | " + new Date(entry.created_at).toLocaleString();
+
+    item.appendChild(details);
+    list.appendChild(item);
+  });
 }
 // LOAD ADMIN DASHBOARD STATISTICS
 async function loadAdminDashboardStats() {
@@ -1190,6 +1237,11 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   <hr>
 
 <h3>Recent Activity Log</h3>
+  <hr>
+
+<h3>Admin Audit Trail</h3>
+<p id="adminAuditMessage">Loading admin audit trail...</p>
+<div id="adminAuditList"></div>
 
 <p id="activityLogMessage">
   Loading recent activity...
