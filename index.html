@@ -511,8 +511,10 @@ detailsButton.addEventListener("click", async () => {
   document.getElementById("adminUserDetails").style.display = "block";
 
 document.getElementById("selectedUserEmail").textContent =
-  "User: " + user.email;
-
+  "Email: " + user.email +
+  "\nRole: " + user.role +
+  "\nAccount Status: " + user.account_status +
+  "\nRegistered: " + new Date(user.registered_at).toLocaleString();
 const historyContainer =
   document.getElementById("selectedUserHistory");
 
