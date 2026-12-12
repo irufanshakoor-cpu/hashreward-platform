@@ -346,26 +346,33 @@ async function checkAdminAccess() {
 async function loadAdminWithdrawals() {
   const message = document.getElementById("adminMessage");
   const list = document.getElementById("adminWithdrawalList");
+  const payoutMessage = document.getElementById("adminPayoutMessage");
+  const payoutList = document.getElementById("adminPayoutList");
 
   message.textContent = "Loading withdrawal requests...";
   list.replaceChildren();
+  payoutList.replaceChildren();
 
   const { data, error } = await supabaseClient
     .from("reward_requests")
-    .select("id, user_id, amount, wallet_address, status, created_at")
+    .select("id, user_id, amount, wallet_address, status, created_at, payout_status, payout_reference, payout_processed_at, payout_message")
     .order("created_at", { ascending: false });
 
   if (error) {
     message.textContent = "Error: " + error.message;
+    payoutMessage.textContent = "Could not load payout requests.";
     return;
   }
 
   if (!data || data.length === 0) {
     message.textContent = "No withdrawal requests found.";
+    payoutMessage.textContent = "No approved withdrawals available.";
     return;
   }
 
   message.textContent = "Withdrawal requests: " + data.length;
+
+  let approvedCount = 0;
 
   data.forEach((request) => {
     const item = document.createElement("div");
@@ -387,6 +394,8 @@ async function loadAdminWithdrawals() {
           status === "approved" ? "Approve" : "Reject";
 
         button.addEventListener("click", async () => {
+          button.disabled = true;
+
           const { error } = await supabaseClient.rpc(
             "admin_review_reward_request",
             {
@@ -397,6 +406,7 @@ async function loadAdminWithdrawals() {
 
           if (error) {
             message.textContent = "Review failed: " + error.message;
+            button.disabled = false;
             return;
           }
 
@@ -408,7 +418,64 @@ async function loadAdminWithdrawals() {
     }
 
     list.appendChild(item);
+
+    if (request.status === "approved") {
+      approvedCount++;
+
+      const payoutItem = document.createElement("div");
+      payoutItem.className = "card";
+
+      const payoutDetails = document.createElement("p");
+      payoutDetails.textContent =
+        "Amount: " + request.amount + " USDT" +
+        " | Payout status: " + (request.payout_status || "not_started");
+
+      payoutItem.appendChild(payoutDetails);
+
+      if (!request.payout_status || request.payout_status === "not_started") {
+        const payoutButton = document.createElement("button");
+        payoutButton.textContent = "Simulate Payout";
+
+        payoutButton.addEventListener("click", async () => {
+          if (!confirm("Run a simulation only? No real USDT will be transferred.")) {
+            return;
+          }
+
+          payoutButton.disabled = true;
+          payoutButton.textContent = "Processing simulation...";
+
+          const { data, error } = await supabaseClient.rpc(
+            "simulate_approved_payout",
+            {
+              p_request_id: request.id
+            }
+          );
+
+          if (error) {
+            alert("Simulation failed: " + error.message);
+          } else {
+            alert(JSON.stringify(data, null, 2));
+          }
+
+          await loadAdminWithdrawals();
+        });
+
+        payoutItem.appendChild(payoutButton);
+      } else {
+        const reference = document.createElement("p");
+        reference.textContent =
+          "Reference: " + (request.payout_reference || "Not available");
+
+        payoutItem.appendChild(reference);
+      }
+
+      payoutList.appendChild(payoutItem);
+    }
   });
+
+  payoutMessage.textContent =
+    "Approved withdrawals: " + approvedCount +
+    ". Simulation only; no real USDT transfers.";
 }
 
 // CHECK ADMIN ACCESS WHEN AUTHENTICATION CHANGES
@@ -550,42 +617,7 @@ async function loadWithdrawalHistory(userId) {
     history.appendChild(item);
   });
 }
-  // HASHREWARD APPROVED PAYOUT SIMULATION BUTTON
-const testPayoutButton = document.createElement("button");
 
-testPayoutButton.textContent = "Simulate Approved Payout";
-testPayoutButton.type = "button";
-
-testPayoutButton.addEventListener("click", async () => {
-  const requestId = prompt("Enter the approved withdrawal request ID:");
-
-  if (!requestId) return;
-
-  testPayoutButton.disabled = true;
-  testPayoutButton.textContent = "Processing simulation...";
-
-  try {
-    const { data, error } = await supabaseClient.rpc(
-      "simulate_approved_payout",
-      {
-        p_request_id: requestId.trim()
-      }
-    );
-
-    if (error) {
-      alert("Simulation failed: " + error.message);
-    } else {
-      alert(JSON.stringify(data, null, 2));
-    }
-  } catch (err) {
-    alert("Error: " + err.message);
-  }
-
-  testPayoutButton.disabled = false;
-  testPayoutButton.textContent = "Simulate Approved Payout";
-});
-
-document.body.appendChild(testPayoutButton);
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -710,6 +742,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
     document.getElementById("resetPasswordForm").style.display = "block";
   }
 });
+
 </script>
 <!-- HASHREWARD ADMIN PANEL -->
 <section id="adminPanel" class="card" style="display:none;">
@@ -722,6 +755,20 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   </p>
 
   <div id="adminWithdrawalList"></div>
+  <hr>
+
+<h3>Approved Payout Processing</h3>
+
+<p>
+  Process approved withdrawals using simulation mode.
+  No real USDT will be transferred.
+</p>
+
+<div id="adminPayoutMessage">
+  Select an approved withdrawal to simulate.
+</div>
+
+<div id="adminPayoutList"></div>
 </section>
 
 
