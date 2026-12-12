@@ -508,10 +508,18 @@ detailsButton.addEventListener("click", async () => {
     "\nDate: " + new Date(request.created_at).toLocaleString()
   ).join("\n\n------------------\n\n");
 
-  alert(
-    "USER: " + user.email +
-    "\n\nWITHDRAWAL HISTORY\n\n" + history
-  );
+  document.getElementById("adminUserDetails").style.display = "block";
+
+document.getElementById("selectedUserEmail").textContent =
+  "User: " + user.email;
+
+document.getElementById("selectedUserHistory").textContent =
+  "WITHDRAWAL HISTORY\n\n" + history;
+
+document.getElementById("adminUserDetails").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
 });
 
 item.appendChild(detailsButton);
@@ -1010,6 +1018,11 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 </p>
 
 <div id="adminUsersList"></div>
+  <div id="adminUserDetails" class="card" style="display:none;">
+  <h3>Selected User Details</h3>
+  <p id="selectedUserEmail"></p>
+  <div id="selectedUserHistory"></div>
+</div>
 
 <hr>
   <h3>Withdrawal Requests</h3>
