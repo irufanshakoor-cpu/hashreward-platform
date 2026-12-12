@@ -317,6 +317,7 @@ const supabaseClient = window.supabase.createClient(
     }
   }
 );
+  let adminAuditUserId = null;
   // HASHREWARD ADMIN ACCESS
 async function checkAdminAccess() {
   const panel = document.getElementById("adminPanel");
@@ -337,12 +338,17 @@ async function checkAdminAccess() {
     panel.style.display = "none";
     return;
   }
-const { error: auditError } = await supabaseClient.rpc(
-  "record_admin_panel_access"
-);
+if (adminAuditUserId !== userData.user.id) {
+  adminAuditUserId = userData.user.id;
 
-if (auditError) {
-  console.error("Admin access audit error:", auditError.message);
+  const { error: auditError } = await supabaseClient.rpc(
+    "record_admin_panel_access"
+  );
+
+  if (auditError) {
+    adminAuditUserId = null;
+    console.error("Admin access audit error:", auditError.message);
+  }
 }
 panel.style.display = "block";
 
