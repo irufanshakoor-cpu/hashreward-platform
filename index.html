@@ -630,7 +630,11 @@ document.getElementById("selectedUserEmail").textContent =
   "Email: " + user.email +
   "\nRole: " + user.role +
   "\nAccount Status: " + user.account_status +
-  "\nRegistered: " + new Date(user.registered_at).toLocaleString();
+  "\nRegistered: " + new Date(user.registered_at).toLocaleString() +
+  "\nLast Successful Login: " +
+  (user.last_login
+    ? new Date(user.last_login).toLocaleString()
+    : "Never");
 const historyContainer =
   document.getElementById("selectedUserHistory");
 
