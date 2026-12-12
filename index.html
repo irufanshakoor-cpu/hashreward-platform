@@ -407,6 +407,27 @@ async function loadAdminDashboardStats() {
 
   document.getElementById("statPayoutTotal").textContent =
     Number(data.simulated_payout_total).toFixed(2) + " USDT";
+
+  // LOAD USER ACCOUNT STATISTICS
+  const { data: accountStats, error: accountError } =
+    await supabaseClient.rpc("get_admin_user_account_stats");
+
+  if (accountError) {
+    console.error("Account statistics error:", accountError.message);
+    return;
+  }
+
+  document.getElementById("statActiveUsers").textContent =
+    accountStats.active_users;
+
+  document.getElementById("statSuspendedUsers").textContent =
+    accountStats.suspended_users;
+
+  document.getElementById("statTotalAdmins").textContent =
+    accountStats.total_admins;
+
+  document.getElementById("statNewThisMonth").textContent =
+    accountStats.new_this_month;
 }
   // LOAD ADMIN USER MANAGEMENT
 async function loadAdminUsers() {
@@ -1077,7 +1098,25 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   <hr>
 
 <h3>Admin Dashboard Overview</h3>
+<div class="card">
+  <h4>Active Users</h4>
+  <p id="statActiveUsers">Loading...</p>
+</div>
 
+<div class="card">
+  <h4>Suspended Users</h4>
+  <p id="statSuspendedUsers">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>Total Administrators</h4>
+  <p id="statTotalAdmins">Loading...</p>
+</div>
+
+<div class="card">
+  <h4>New Registrations This Month</h4>
+  <p id="statNewThisMonth">Loading...</p>
+</div>
 <div class="card">
   <h4>Registered Users</h4>
   <p id="statUsers">Loading...</p>
