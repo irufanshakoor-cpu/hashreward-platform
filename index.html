@@ -681,6 +681,27 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       message.textContent = "Login failed: No authenticated session.";
       return;
     }
+  // CHECK ACCOUNT STATUS
+const { data: profile, error: profileError } =
+  await supabaseClient
+    .from("profiles")
+    .select("account_status")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+if (
+  profileError ||
+  !profile ||
+  profile.account_status !== "active"
+) {
+  await supabaseClient.auth.signOut();
+
+  message.textContent = profileError
+    ? "Unable to verify account status. Please try again."
+    : "Account suspended or unavailable. Please contact the administrator.";
+
+  return;
+}
 
     message.textContent =
       "Login successful! User: " + data.user.email;
@@ -694,21 +715,48 @@ document.getElementById("loginForm").style.display = "none";
     message.textContent = "Login error: " + err.message;
   }
 });
-// Restore dashboard for an existing login session
-supabaseClient.auth.getSession().then(({ data, error }) => {
+  // Restore dashboard for an existing login session
+supabaseClient.auth.getSession().then(async ({ data, error }) => {
   if (error) {
     console.error("Session error:", error.message);
     return;
   }
 
   if (data.session) {
+    const userId = data.session.user.id;
+
+    // CHECK ACCOUNT STATUS
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("account_status")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (
+      profileError ||
+      !profile ||
+      profile.account_status !== "active"
+    ) {
+      await supabaseClient.auth.signOut();
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loginForm").style.display = "block";
+
+      document.getElementById("authMessage").textContent =
+        "Account suspended or unavailable. Please contact the administrator.";
+
+      return;
+    }
+
+    // RESTORE ACTIVE USER DASHBOARD
     document.getElementById("dashboardEmail").textContent =
       data.session.user.email;
+
     document.getElementById("dashboard").style.display = "block";
-document.getElementById("loginForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "none";
     document.getElementById("account").style.display = "none";
-   
-    loadWithdrawalHistory(data.session.user.id);
+
+    loadWithdrawalHistory(userId);
   }
 });
 // Load withdrawal history for the logged-in user
