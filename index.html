@@ -387,18 +387,7 @@ async function loadActivityLog() {
     list.appendChild(item);
   });
 
-  // ADMIN USER SEARCH
-  const searchInput = document.getElementById("adminUserSearch");
-
-  searchInput.oninput = () => {
-    const searchTerm = searchInput.value.trim().toLowerCase();
-
-    Array.from(list.children).forEach((item) => {
-      item.style.display = item.textContent
-        .toLowerCase()
-        .includes(searchTerm) ? "" : "none";
-    });
-  };
+  
 }
 // LOAD ADMIN DASHBOARD STATISTICS
 async function loadAdminDashboardStats() {
@@ -616,8 +605,21 @@ document.getElementById("adminUserDetails").scrollIntoView({
 });
 
 item.appendChild(detailsButton);
-    list.appendChild(item);
+list.appendChild(item);
+});
+
+// ADMIN USER SEARCH
+const searchInput = document.getElementById("adminUserSearch");
+
+searchInput.oninput = () => {
+  const searchTerm = searchInput.value.trim().toLowerCase();
+
+  Array.from(list.children).forEach((item) => {
+    item.style.display = item.textContent
+      .toLowerCase()
+      .includes(searchTerm) ? "" : "none";
   });
+};
 }
 // LOAD WITHDRAWAL REQUESTS
 async function loadAdminWithdrawals() {
