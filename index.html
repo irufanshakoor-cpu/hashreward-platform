@@ -1076,7 +1076,12 @@ document.getElementById("withdrawalForm").addEventListener("submit", async (e) =
     message.textContent = "Please enter your wallet address.";
     return;
   }
+const tronAddressPattern = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 
+if (!tronAddressPattern.test(wallet)) {
+  message.textContent = "Please enter a valid TRON (TRC20) address.";
+  return;
+}
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
