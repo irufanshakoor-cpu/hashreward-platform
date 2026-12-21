@@ -1007,6 +1007,7 @@ supabaseClient.auth.getSession().then(async ({ data, error }) => {
     loadWithdrawalHistory(userId);
   }
 });
+
 // Load withdrawal history for the logged-in user
 async function loadWithdrawalHistory(userId) {
   const history = document.getElementById("transactionHistory");
@@ -1017,7 +1018,7 @@ async function loadWithdrawalHistory(userId) {
 
   const { data, error } = await supabaseClient
     .from("reward_requests")
-    .select("amount, status, created_at")
+    .select("amount, network, status, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -1041,12 +1042,14 @@ async function loadWithdrawalHistory(userId) {
     const statusMessage = {
       pending: "Waiting for administrator review",
       approved: "Your withdrawal has been approved",
-      rejected: "Your withdrawal was rejected"
+      rejected: "Your withdrawal was rejected",
+      paid: "Marked as paid"
     };
 
     item.textContent =
       "Amount: " + request.amount +
-      " USDT | " +
+      " USDT | Network: " + request.network +
+      " | " +
       (statusMessage[request.status] || request.status) +
       " | Date: " + date;
 
