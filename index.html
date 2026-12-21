@@ -227,28 +227,38 @@ Track verified mining pool rewards and eligible USDT payouts.</p>
   <h3>USDT Withdrawal Request</h3>
   <p>Submit a withdrawal request for administrator review.</p>
 
-  <form id="withdrawalForm">
-    <label for="withdrawalAmount">Withdrawal Amount (USDT)</label>
-    <input
-      type="number"
-      id="withdrawalAmount"
-      min="1"
-      step="0.01"
-      placeholder="Enter USDT amount"
-      required
-    >
 
-    <label for="withdrawalWallet">USDT Wallet Address</label>
-    <input
-      type="text"
-      id="withdrawalWallet"
-      placeholder="Enter your wallet address"
-      required
-    >
+<form id="withdrawalForm">
+  <label for="withdrawalAmount">Withdrawal Amount (USDT)</label>
+  <input
+    type="number"
+    id="withdrawalAmount"
+    min="1"
+    step="0.01"
+    placeholder="Enter USDT amount"
+    required
+  >
 
-    <button type="submit">Submit Withdrawal Request</button>
-    <p id="withdrawalMessage"></p>
-  </form>
+  <label for="withdrawalNetwork">Select Withdrawal Network</label>
+  <select id="withdrawalNetwork" required>
+    <option value="TRC20">TRON (TRC20)</option>
+    <option value="ERC20">Ethereum (ERC20)</option>
+    <option value="BEP20">BNB Smart Chain (BEP20)</option>
+    <option value="Polygon">Polygon</option>
+  </select>
+
+  <label for="withdrawalWallet">USDT Wallet Address</label>
+  <input
+    type="text"
+    id="withdrawalWallet"
+    placeholder="Enter your wallet address"
+    required
+  >
+
+  <button type="submit">Submit Withdrawal Request</button>
+  <p id="withdrawalMessage"></p>
+</form>
+
 </div>
 
   <div class="card">
@@ -1057,6 +1067,7 @@ async function loadWithdrawalHistory(userId) {
   });
 }
 
+
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1065,6 +1076,7 @@ document.getElementById("withdrawalForm").addEventListener("submit", async (e) =
     document.getElementById("withdrawalAmount").value
   );
 
+  const network = document.getElementById("withdrawalNetwork").value;
   const wallet = document.getElementById("withdrawalWallet").value.trim();
   const message = document.getElementById("withdrawalMessage");
 
@@ -1075,16 +1087,28 @@ document.getElementById("withdrawalForm").addEventListener("submit", async (e) =
     return;
   }
 
+  if (!["TRC20", "ERC20", "BEP20", "Polygon"].includes(network)) {
+    message.textContent = "Please select a valid withdrawal network.";
+    return;
+  }
+
   if (!wallet) {
     message.textContent = "Please enter your wallet address.";
     return;
   }
-const tronAddressPattern = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 
-if (!tronAddressPattern.test(wallet)) {
-  message.textContent = "Please enter a valid TRON (TRC20) address.";
-  return;
-}
+  const tronAddressPattern = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+  const evmAddressPattern = /^0x[0-9a-fA-F]{40}$/;
+
+  if (
+    (network === "TRC20" && !tronAddressPattern.test(wallet)) ||
+    (["ERC20", "BEP20", "Polygon"].includes(network) &&
+      !evmAddressPattern.test(wallet))
+  ) {
+    message.textContent = "Invalid wallet address for the selected network.";
+    return;
+  }
+
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
@@ -1098,29 +1122,30 @@ if (!tronAddressPattern.test(wallet)) {
     .insert({
       user_id: userData.user.id,
       amount: amount,
+      network: network,
       wallet_address: wallet,
       status: "pending"
     });
 
- if (error) {
-  console.error("Withdrawal submission error:", error.message);
+  if (error) {
+    console.error("Withdrawal submission error:", error.message);
 
-  if (error.code === "23505") {
-    message.textContent =
-      "You already have an identical pending withdrawal request.";
-  } else if (
-    error.message &&
-    error.message.includes("24 hours")
-  ) {
-    message.textContent =
-      "Withdrawal limit reached. You can submit one request every 24 hours.";
-  } else {
-    message.textContent =
-      "Request failed. Please try again later.";
+    if (error.code === "23505") {
+      message.textContent =
+        "You already have an identical pending withdrawal request.";
+    } else if (error.message?.includes("24 hours")) {
+      message.textContent =
+        "Withdrawal limit reached. You can submit one request every 24 hours.";
+    } else if (error.message?.includes("Invalid")) {
+      message.textContent =
+        "Invalid wallet address for the selected network.";
+    } else {
+      message.textContent =
+        "Request failed. Please try again later.";
+    }
+
+    return;
   }
-
-  return;
-}
 
   message.textContent = "Request submitted for administrator review.";
 
@@ -1128,6 +1153,7 @@ if (!tronAddressPattern.test(wallet)) {
 
   await loadWithdrawalHistory(userData.user.id);
 });
+
 
 // Detect Supabase password recovery
 supabaseClient.auth.onAuthStateChange((event, session) => {
