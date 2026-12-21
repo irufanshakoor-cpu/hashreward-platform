@@ -1107,10 +1107,10 @@ if (!tronAddressPattern.test(wallet)) {
       "You already have an identical pending withdrawal request.";
   } else if (
     error.message &&
-    error.message.includes("Withdrawal limit reached")
+    error.message.includes("24 hours")
   ) {
     message.textContent =
-      "Withdrawal limit reached. Try again in 10 minutes.";
+      "Withdrawal limit reached. You can submit one request every 24 hours.";
   } else {
     message.textContent =
       "Request failed. Please try again later.";
