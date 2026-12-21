@@ -1100,10 +1100,18 @@ if (!tronAddressPattern.test(wallet)) {
     });
 
   if (error) {
-    console.error("Withdrawal submission error:", error.message);
-    message.textContent = "Request failed: " + error.message;
-    return;
+  console.error("Withdrawal submission error:", error.message);
+
+  if (error.code === "23505") {
+    message.textContent =
+      "You already have an identical pending withdrawal request.";
+  } else {
+    message.textContent =
+      "Request failed. Please try again later.";
   }
+
+  return;
+}
 
   message.textContent = "Request submitted for administrator review.";
 
