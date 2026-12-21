@@ -1099,12 +1099,18 @@ if (!tronAddressPattern.test(wallet)) {
       status: "pending"
     });
 
-  if (error) {
+ if (error) {
   console.error("Withdrawal submission error:", error.message);
 
   if (error.code === "23505") {
     message.textContent =
       "You already have an identical pending withdrawal request.";
+  } else if (
+    error.message &&
+    error.message.includes("Withdrawal limit reached")
+  ) {
+    message.textContent =
+      "Withdrawal limit reached. Try again in 10 minutes.";
   } else {
     message.textContent =
       "Request failed. Please try again later.";
