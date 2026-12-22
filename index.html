@@ -753,7 +753,7 @@ async function loadAdminWithdrawals() {
 
   const { data, error } = await supabaseClient
     .from("reward_requests")
-    .select("id, user_id, amount, wallet_address, status, created_at, payout_status, payout_reference, payout_processed_at, payout_message")
+    .select("id, user_id, amount, network, wallet_address, status, created_at, payout_status, payout_reference, payout_processed_at, payout_message")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -776,12 +776,13 @@ async function loadAdminWithdrawals() {
     const item = document.createElement("div");
     item.className = "card";
 
-    const details = document.createElement("p");
-    details.textContent =
-      "Amount: " + request.amount + " USDT" +
-      " | Status: " + request.status +
-      " | Wallet: " + request.wallet_address +
-      " | User ID: " + request.user_id;
+  const details = document.createElement("p");
+details.textContent =
+  "Amount: " + request.amount + " USDT" +
+  " | Network: " + request.network +
+  " | Status: " + request.status +
+  " | Wallet: " + request.wallet_address +
+  " | User ID: " + request.user_id;
 
     item.appendChild(details);
 
