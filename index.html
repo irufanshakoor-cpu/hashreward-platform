@@ -1053,13 +1053,13 @@ supabaseClient.auth.getSession().then(async ({ data, error }) => {
   }
 });
 
-// Load withdrawal history for the logged-in user
+// Load withdrawal and reward history for the logged-in user
 async function loadWithdrawalHistory(userId) {
   const history = document.getElementById("transactionHistory");
 
   if (!history) return;
 
-  history.textContent = "Loading withdrawal history...";
+  history.textContent = "Loading transaction history...";
 
   const { data, error } = await supabaseClient
     .from("reward_requests")
@@ -1075,33 +1075,92 @@ async function loadWithdrawalHistory(userId) {
 
   history.replaceChildren();
 
+  const withdrawalHeading = document.createElement("h3");
+  withdrawalHeading.textContent = "Withdrawal History";
+  history.appendChild(withdrawalHeading);
+
   if (!data || data.length === 0) {
-    history.textContent = "No withdrawal requests yet.";
+    const empty = document.createElement("p");
+    empty.textContent = "No withdrawal requests yet.";
+    history.appendChild(empty);
+  } else {
+    data.forEach((request) => {
+      const item = document.createElement("p");
+
+      const statusMessage = {
+        pending: "Waiting for administrator review",
+        approved: "Your withdrawal has been approved",
+        rejected: "Your withdrawal was rejected",
+        paid: "Marked as paid"
+      };
+
+      item.textContent =
+        "Amount: " + request.amount +
+        " USDT | Network: " + request.network +
+        " | " +
+        (statusMessage[request.status] || request.status) +
+        " | Date: " +
+        new Date(request.created_at).toLocaleDateString();
+
+      history.appendChild(item);
+    });
+  }
+
+  // REWARD LEDGER HISTORY
+  const rewardHeading = document.createElement("h3");
+  rewardHeading.textContent = "Reward Transaction History";
+  history.appendChild(rewardHeading);
+
+  const { data: rewards, error: rewardError } =
+    await supabaseClient
+      .from("reward_ledger")
+      .select("entry_type, amount, asset, reward_mode, description, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+  if (rewardError) {
+    console.error("Reward history error:", rewardError.message);
+
+    const message = document.createElement("p");
+    message.textContent = "Unable to load reward history.";
+    history.appendChild(message);
     return;
   }
 
-  data.forEach((request) => {
-    const item = document.createElement("p");
-    const date = new Date(request.created_at).toLocaleDateString();
+  if (!rewards || rewards.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "No reward transactions yet.";
+    history.appendChild(empty);
+    return;
+  }
 
-    const statusMessage = {
-      pending: "Waiting for administrator review",
-      approved: "Your withdrawal has been approved",
-      rejected: "Your withdrawal was rejected",
-      paid: "Marked as paid"
-    };
+  rewards.forEach((reward) => {
+    const item = document.createElement("div");
+    item.className = "card";
+    item.style.marginBottom = "12px";
+    item.style.padding = "12px";
 
-    item.textContent =
-      "Amount: " + request.amount +
-      " USDT | Network: " + request.network +
-      " | " +
-      (statusMessage[request.status] || request.status) +
-      " | Date: " + date;
+    const amount = document.createElement("p");
+    amount.textContent =
+      (reward.entry_type === "credit" ? "+" : "-") +
+      Number(reward.amount).toFixed(2) +
+      " " + reward.asset;
 
+    const description = document.createElement("p");
+    description.textContent = reward.description;
+
+    const mode = document.createElement("p");
+    mode.textContent =
+      "Mode: " + reward.reward_mode.toUpperCase();
+
+    const date = document.createElement("small");
+    date.textContent =
+      new Date(reward.created_at).toLocaleString();
+
+    item.append(amount, description, mode, date);
     history.appendChild(item);
   });
 }
-
 
 // HASHREWARD withdrawal request submission
 document.getElementById("withdrawalForm").addEventListener("submit", async (e) => {
