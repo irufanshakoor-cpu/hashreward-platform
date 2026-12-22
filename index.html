@@ -522,6 +522,30 @@ async function loadAdminDashboardStats() {
 
   document.getElementById("statNewThisMonth").textContent =
     accountStats.new_this_month;
+  
+  // LOAD WITHDRAWAL NETWORK STATISTICS
+const { data: networkStats, error: networkError } =
+  await supabaseClient.rpc("get_admin_withdrawal_network_stats");
+
+if (networkError) {
+  console.error("Withdrawal statistics error:", networkError.message);
+  return;
+}
+
+document.getElementById("statTotalWithdrawals").textContent =
+  networkStats.total;
+
+document.getElementById("statTRC20").textContent =
+  networkStats.trc20;
+
+document.getElementById("statERC20").textContent =
+  networkStats.erc20;
+
+document.getElementById("statBEP20").textContent =
+  networkStats.bep20;
+
+document.getElementById("statPolygon").textContent =
+  networkStats.polygon;
 }
   // LOAD ADMIN USER MANAGEMENT
 async function loadAdminUsers() {
