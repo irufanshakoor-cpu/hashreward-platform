@@ -498,6 +498,7 @@ async function loadAdminDashboardStats() {
   document.getElementById("statPending").textContent = data.pending;
   document.getElementById("statApproved").textContent = data.approved;
   document.getElementById("statRejected").textContent = data.rejected;
+  document.getElementById("statPaid").textContent = data.paid;
 
   document.getElementById("statPayoutTotal").textContent =
     Number(data.simulated_payout_total).toFixed(2) + " USDT";
